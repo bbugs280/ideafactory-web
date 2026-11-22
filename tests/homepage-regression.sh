@@ -125,4 +125,39 @@ assert_contains "$INDEX_FILE" 'G-QF4NXDNN3P' \
 assert_contains "$INDEX_FILE" 'utm_source=ideafactory' \
   "Outbound links lost UTM tagging"
 
+# ---------------------------------------------------------------
+# 7. Studio network links — the site must not be a dead end.
+#    Added 2026-11-22 after an audit found ZERO outbound links between
+#    ideafactory.one, traindecade.com and builderdecade.com. Each site was
+#    an island, so cross-site traffic was structurally impossible.
+#    Guards against a future cleanup silently dropping the connectors.
+# ---------------------------------------------------------------
+assert_contains "$INDEX_FILE" 'https://traindecade.com/?utm_source=ideafactory' \
+  "Footer lost its link to traindecade.com — site is a dead end again"
+assert_contains "$INDEX_FILE" 'https://builderdecade.com/?utm_source=ideafactory' \
+  "Footer lost its link to builderdecade.com — site is a dead end again"
+assert_contains "$INDEX_FILE" 'instagram.com/vincenty3d' \
+  "Footer lost the Instagram link"
+
+# 7b. Every network link must carry UTM source + medium + campaign.
+#     An untagged link is unmeasurable, which is how the IG accounts ended up
+#     with 0 attributed sessions over 90 days.
+python3 - "$INDEX_FILE" <<'PY'
+import re, sys
+html = open(sys.argv[1]).read()
+blocks = re.findall(r'class="container footer-network".*?</div>', html, re.S)
+if not blocks:
+    print("FAIL: footer-network block missing from index.html", file=sys.stderr); sys.exit(1)
+links = re.findall(r'href="(https?://[^"]+)"', blocks[0])
+bad = [u for u in links if 'utm_source=' not in u or 'utm_medium=' not in u or 'utm_campaign=' not in u]
+if bad:
+    print(f"FAIL: untagged outbound network link(s): {bad}", file=sys.stderr)
+    print("      Every outbound link needs utm_source + utm_medium + utm_campaign", file=sys.stderr)
+    sys.exit(1)
+if len(links) < 3:
+    print(f"FAIL: footer-network has only {len(links)} link(s) — expected 3+", file=sys.stderr)
+    sys.exit(1)
+print(f"      footer-network: {len(links)} links, all UTM-tagged")
+PY
+
 echo "PASS: Homepage regression checks (v2 design system)"
