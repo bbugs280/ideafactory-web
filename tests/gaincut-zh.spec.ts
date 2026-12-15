@@ -223,3 +223,68 @@ test.describe('GainCut Cantonese page', () => {
     expect(canonical).toContain('/gaincut/zh/');
   });
 });
+
+/* ==========================================
+   The product video on the ZH page (added 2026-12-15)
+   ==========================================
+   Same YouTube Short as the English page (xzU5OX2Zc14). The SHORT carries a
+   yue-HK subtitle track (Vincent uploaded it), so a Chinese reader watching the
+   English narration can read Cantonese captions.
+
+   ⚠️ YouTube's embed has NO parameter to auto-select a caption language:
+   cc_load_policy=1 forces captions ON but not which language; hl= changes only
+   the interface. So the page cannot "auto-trigger" the Cantonese track — this
+   test therefore asserts only that the same Short and the yue-HK track EXIST,
+   not that a page can pick it.
+   ========================================== */
+const ZH_SHORT_ID = 'xzU5OX2Zc14';
+
+test.describe('GainCut ZH product video', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(ZH);
+  });
+
+  test('the same Short is embedded, under the hero and before the stats', async ({ page }) => {
+    const iframe = page.locator('.video-frame iframe');
+    await expect(iframe).toHaveCount(1);
+    await expect(iframe).toHaveAttribute('src',
+      `https://www.youtube-nocookie.com/embed/${ZH_SHORT_ID}`);
+    await expect(iframe).toHaveAttribute('loading', 'lazy');
+
+    // position is the defect that is invisible to a presence check: an earlier
+    // version of the EN block sat 2,921px down and every test still passed.
+    const top = await page.evaluate(() => {
+      const f = document.querySelector('.video-frame') as HTMLElement;
+      return f.getBoundingClientRect().top + window.scrollY;
+    });
+    expect(top, 'video is buried too far down the ZH page').toBeLessThan(1800);
+
+    const before = await page.evaluate(() => {
+      const v = document.querySelector('.video-frame') as HTMLElement;
+      const h = document.querySelector('#how') as HTMLElement | null;
+      if (!h) return -1;
+      return v.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : 0;
+    });
+    expect(before, 'ZH video should appear before the how-it-works section').toBe(1);
+  });
+
+  test('the Short carries a yue-HK subtitle track (the uploaded SRT)', async ({ page }) => {
+    // the track is what makes an English-narration video readable in Cantonese
+    const r = await page.request.get(
+      `https://www.youtube.com/watch?v=${ZH_SHORT_ID}`);
+    expect(r.status()).toBe(200);
+    const html = await r.text();
+    expect(html, 'no yue-HK caption track found on the Short')
+      .toMatch(/"captionTracks":\[[^\]]*"languageCode":"yue-HK"/);
+  });
+
+  test('the frame is 9:16 and is NOT inside the .phone frame', async ({ page }) => {
+    const r = await page.evaluate(() => {
+      const frame = document.querySelector('.video-frame') as HTMLElement;
+      const box = frame.getBoundingClientRect();
+      return { ratio: box.width / box.height, insidePhone: frame.closest('.phone') !== null };
+    });
+    expect(r.ratio).toBeCloseTo(9 / 16, 2);
+    expect(r.insidePhone).toBe(false);
+  });
+});
