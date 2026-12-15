@@ -193,13 +193,17 @@
          ============================ -->
     <section class="section section-tight" id="watch">
       <div class="container">
-        <!-- 用同一個 Short (xzU5OX2Zc14)，字幕由 YouTube 播放器揀：
-             我哋上載咗 yue-HK 字幕軌（見 promo/series/SUBTITLES-EP1.md）。
-             嵌入本身冇參數可以「自動開某種語言字幕」— cc_load_policy=1 只係
-             強制開字幕，唔揀語言；hl= 只改介面語言。所以觀眾要自己揀一次。 -->
+        <!-- 用同一個 Short (xzU5OX2Zc14)。
+             Vincent 2026-12-15: 「the ZH page is not showing cantonese or chinese
+             caption」— 因為播放器預設揀英文軌。
+             ⚠️ 我之前話「冇參數可以揀字幕語言」— 錯。 YouTube 官方參數有
+             cc_lang_pref（BCP 47，例如 yue-HK）＋ cc_load_policy=1，
+             兩個一齊用就會一載入就開嗰種語言嘅字幕。
+             https://developers.google.com/youtube/player_parameters#cc_lang_pref
+             所以第一版用 chrome 無參數，畫面只有英文自動字幕。 -->
         <div class="video-block reveal">
           <figure class="video-frame">
-            <iframe src="https://www.youtube-nocookie.com/embed/xzU5OX2Zc14"
+            <iframe src="https://www.youtube-nocookie.com/embed/xzU5OX2Zc14?cc_load_policy=1&cc_lang_pref=yue-HK&hl=zh-HK"
                     title="GainCut 短片：要開幾個 app 同周圍搵，定係影一張相。"
                     loading="lazy"
                     allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"

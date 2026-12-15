@@ -34,21 +34,32 @@ Measured on the live video: caption tracks are now `en | asr` **and**
 `yue-HK` (廣東話（香港）). Before the upload there was only the English auto
 track.
 
-### ⚠️ The page cannot auto-select the Cantonese track
+### ⚠️ CORRECTION — the page CAN pick the caption language
 
-Vincent asked: *"can you also auto-trigger the translation captions in YouTube?"*
+Vincent: *"the ZH page is not showing cantonese or chinese caption"* — correct,
+the first version showed the English auto track.
 
-YouTube's embed API has **no caption-language parameter**:
+I had said the embed has no caption-language parameter. **That was wrong.**
+YouTube's player does:
 
 | Parameter | What it does |
 |---|---|
-| `cc_load_policy=1` | forces captions **on**, but does not choose the language |
-| `hl=zh-HK` | changes the **interface** language only |
+| `cc_lang_pref=yue-HK` | the caption language to prefer (BCP 47) |
+| `cc_load_policy=1` | turns captions **on** — required, or the preference does nothing |
+| `hl=zh-HK` | interface language |
 
-So the page can show the video and the viewer taps CC → 廣東話. The note line
-above tells them the track exists.
+The ZH iframe now carries all three:
 
-## Tests — 57 passed (EN 39 + ZH 18)
+```
+https://www.youtube-nocookie.com/embed/xzU5OX2Zc14?cc_load_policy=1&cc_lang_pref=yue-HK&hl=zh-HK
+```
+
+**Verified by driving the player**: it displayed 「佢都係。」 on screen — a line
+from the uploaded yue-HK SRT. Not the English auto track.
+
+The English page keeps the plain URL — an English viewer should get English.
+
+## Tests — 58 passed (EN 39 + ZH 19)
 
 New on the ZH page (3):
 

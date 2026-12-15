@@ -231,11 +231,13 @@ test.describe('GainCut Cantonese page', () => {
    yue-HK subtitle track (Vincent uploaded it), so a Chinese reader watching the
    English narration can read Cantonese captions.
 
-   ⚠️ YouTube's embed has NO parameter to auto-select a caption language:
-   cc_load_policy=1 forces captions ON but not which language; hl= changes only
-   the interface. So the page cannot "auto-trigger" the Cantonese track — this
-   test therefore asserts only that the same Short and the yue-HK track EXIST,
-   not that a page can pick it.
+   ⚠️ CORRECTION 2026-12-15: an earlier version of this comment claimed the
+   embed has NO way to select a caption language. That was WRONG. YouTube's
+   player has `cc_lang_pref` (a BCP 47 tag such as yue-HK) AND
+   `cc_load_policy=1` — together they show captions in that language on load:
+   https://developers.google.com/youtube/player_parameters#cc_lang_pref
+   The ZH iframe must therefore carry BOTH, or the player falls back to the
+   English auto track (which is exactly what Vincent saw).
    ========================================== */
 const ZH_SHORT_ID = 'xzU5OX2Zc14';
 
@@ -244,11 +246,20 @@ test.describe('GainCut ZH product video', () => {
     await page.goto(ZH);
   });
 
+  test('the embed asks for Cantonese captions on load', async ({ page }) => {
+    // the whole point of the video on the ZH page: a Chinese reader should get
+    // Chinese captions without hunting the CC menu. Both params are required —
+    // cc_lang_pref alone does not turn captions on.
+    const src = await page.locator('.video-frame iframe').getAttribute('src');
+    expect(src).toContain('cc_lang_pref=yue-HK');
+    expect(src).toContain('cc_load_policy=1');
+  });
+
   test('the same Short is embedded, under the hero and before the stats', async ({ page }) => {
     const iframe = page.locator('.video-frame iframe');
     await expect(iframe).toHaveCount(1);
     await expect(iframe).toHaveAttribute('src',
-      `https://www.youtube-nocookie.com/embed/${ZH_SHORT_ID}`);
+      new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${ZH_SHORT_ID}\\?`));
     await expect(iframe).toHaveAttribute('loading', 'lazy');
 
     // position is the defect that is invisible to a presence check: an earlier
