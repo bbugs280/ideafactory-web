@@ -806,6 +806,27 @@ test.describe('GainCut product video', () => {
       .toContain(`https://www.youtube.com/shorts/${SHORT_ID}`);
   });
 
+  test('the video is ABOVE the fold-ish — not buried 2900px down', async ({ page }) => {
+    // Measured 2026-12-15: the block sat 2,921px into the page (after the
+    // three steps), where nobody scrolls. Every earlier test passed — the
+    // iframe was present and valid — and the video was still effectively
+    // invisible. Position is the defect that was not covered, so cover it.
+    // Assert the video starts within the first two viewports (<= 2 * 900).
+    const top = await page.evaluate(() => {
+      const f = document.querySelector('.video-frame') as HTMLElement;
+      return f.getBoundingClientRect().top + window.scrollY;
+    });
+    expect(top, 'video is buried too far down the page').toBeLessThan(1800);
+    // and it must come BEFORE the "how it works" section
+    const order = await page.evaluate(() => {
+      const v = document.querySelector('.video-frame') as HTMLElement;
+      const h = document.querySelector('#how') as HTMLElement | null;
+      if (!h) return -1;
+      return v.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : 0;
+    });
+    expect(order, 'video should appear before the how-it-works section').toBe(1);
+  });
+
   test('the frame is 9:16 and is NOT inside the .phone frame', async ({ page }) => {
     // 9:16 = 0.5625. .phone is 0.46 — putting this clip there letterboxes it.
     const r = await page.evaluate(() => {

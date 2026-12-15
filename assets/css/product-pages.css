@@ -271,6 +271,11 @@
   gap: 56px;
   align-items: center;
   justify-content: center;
+  /* centred as a pair — left-aligned left a large empty right half (measured
+     2026-12-15 after moving the block up under the hero) */
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .video-frame {
   margin: 0;

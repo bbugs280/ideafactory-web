@@ -238,6 +238,55 @@
     </section>
 
     <!-- ============================
+         1b. THE VIDEO — directly under the hero so it is seen
+             before the first scroll decision. Moved down here
+             2026-12-15: it had sat 2,921px into the page (after the
+             three steps), where nobody scrolls. Vincent picked
+             "beside the hero" over the buried position.
+         ============================ -->
+    <section class="section section-tight" id="watch">
+      <div class="container">
+        <!-- VIDEO — the YouTube Short, played through an iframe.
+             Vincent, 2026-12-15: "embed the YT ones to max the traffic and
+             save space on site". Both halves are right:
+               - the iframe weighs ~0 on the page (was a 1.97 MB mp4)
+               - a visitor who presses play becomes a VIEW on the Short, which
+                 is the thing a 5-subscriber channel needs most. A native mp4
+                 plays for them and gives YouTube no credit.
+               - one source of truth instead of a second copy of the clip.
+             The old <video> stays in the <noscript> as the fallback for anyone
+             without JS or with the embed blocked.
+             Click-to-play (no autoplay param) because the clip is narrated.
+             ⚠️ Shorts ids are NOT interchangeable with watch?v= — use the
+             /embed/<id> form below; watch?v= does not render a Short properly. -->
+        <div class="video-block reveal">
+          <figure class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/xzU5OX2Zc14"
+                    title="GainCut teaser: Four apps, or one photo."
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen></iframe>
+            <noscript>
+              <a href="https://www.youtube.com/shorts/xzU5OX2Zc14" target="_blank" rel="noopener">
+                Watch the GainCut teaser on YouTube</a>
+            </noscript>
+          </figure>
+          <div class="video-text">
+            <h3>Four apps, or one photo.</h3>
+            <p>
+              The same plate of food, logged two ways. One takes four apps and
+              ends in a shrug. The other is a single snap — and the macros are
+              already in.
+            </p>
+            <p class="video-note">
+              Sound on — it is narrated. 32 seconds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
          2. STAT ROW — proof it is real
          ============================ -->
     <section class="section section-tight">
@@ -348,44 +397,6 @@
             <p>
               The meal counts against a calorie budget built from your measured
               burn and your current phase — bulk, cut or maintain.
-            </p>
-          </div>
-        </div>
-
-        <!-- VIDEO — the YouTube Short, played through an iframe.
-             Vincent, 2026-12-15: "embed the YT ones to max the traffic and
-             save space on site". Both halves are right:
-               - the iframe weighs ~0 on the page (was a 1.97 MB mp4)
-               - a visitor who presses play becomes a VIEW on the Short, which
-                 is the thing a 5-subscriber channel needs most. A native mp4
-                 plays for them and gives YouTube no credit.
-               - one source of truth instead of a second copy of the clip.
-             The old <video> stays in the <noscript> as the fallback for anyone
-             without JS or with the embed blocked.
-             Click-to-play (no autoplay param) because the clip is narrated.
-             ⚠️ Shorts ids are NOT interchangeable with watch?v= — use the
-             /embed/<id> form below; watch?v= does not render a Short properly. -->
-        <div class="video-block reveal" style="margin-top: 72px;">
-          <figure class="video-frame">
-            <iframe src="https://www.youtube-nocookie.com/embed/xzU5OX2Zc14"
-                    title="GainCut teaser: Four apps, or one photo."
-                    loading="lazy"
-                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen></iframe>
-            <noscript>
-              <a href="https://www.youtube.com/shorts/xzU5OX2Zc14" target="_blank" rel="noopener">
-                Watch the GainCut teaser on YouTube</a>
-            </noscript>
-          </figure>
-          <div class="video-text">
-            <h3>Four apps, or one photo.</h3>
-            <p>
-              The same plate of food, logged two ways. One takes four apps and
-              ends in a shrug. The other is a single snap — and the macros are
-              already in.
-            </p>
-            <p class="video-note">
-              Sound on — it is narrated. 32 seconds.
             </p>
           </div>
         </div>
