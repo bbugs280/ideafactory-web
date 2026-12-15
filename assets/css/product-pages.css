@@ -251,6 +251,85 @@
   box-shadow: 0 0 0 3px var(--accent-dim);
 }
 
+/* ============================================================================
+   VIDEO PLAYER — a real <video>, not a YouTube/IG embed.
+   ----------------------------------------------------------------------------
+   WHY NATIVE AND NOT A CHANNEL LINK (measured 2026-12-15)
+   The page had ZERO social links and ZERO video. Linking out to the accounts
+   sends a visitor who is ALREADY looking at GainCut to a profile with 6
+   followers — a weaker destination than the page they were on. Embedding the
+   file keeps them here and plays for every visitor, with no algorithm, no
+   login and no follower test.
+
+   The clip is 9:16 (1080x1920, shipped as 720x1280 @ 1.97 MB, crf 26).
+   It must NOT go inside .phone (aspect 0.46) — that frame letterboxes a 9:16
+   video into dead space. .video-frame is sized to the video's OWN aspect.
+   ========================================================================== */
+.video-block {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  justify-content: center;
+}
+.video-frame {
+  margin: 0;
+  justify-self: center;
+  width: 100%;
+  max-width: 380px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: #000;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  /* 9:16 — the video's own aspect, so nothing is letterboxed */
+  aspect-ratio: 9 / 16;
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+/* the YouTube iframe (Vincent, 2026-12-15: embed the YT one to count views
+   and keep the 1.97 MB mp4 off the page). Fills the 9:16 frame edge to edge —
+   a YouTube player given a taller box letterboxes itself, so the frame's own
+   aspect-ratio does the work and the iframe just fills it. */
+.video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-frame noscript a {
+  display: block;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+.video-text h3 {
+  margin: 0 0 14px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.video-text p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0 0 14px;
+}
+.video-text .video-note {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+@media (max-width: 860px) {
+  .video-block {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .video-frame { max-width: 320px; }
+  .video-text { text-align: center; }
+}
+
 /* Screenshot card for CROPPED screenshots */
 .shot-card {
   margin: 0;

@@ -731,3 +731,92 @@ test.describe('page load scroll position', () => {
     expect(r.behavior).toBe('auto');
   });
 });
+
+
+/* ==========================================
+   The product video (added 2026-12-15)
+   ==========================================
+   Vincent: "embed the YT ones to max the traffic and save space on site".
+   So the clip is a YouTube Short played through an <iframe>:
+
+     - the iframe weighs ~0 on the page (the earlier native mp4 was 1.97 MB)
+     - a visitor who presses play becomes a VIEW on the Short — the thing a
+       small channel needs most. A native mp4 plays for them and gives
+       YouTube no credit.
+     - one source of truth instead of a second copy of the clip.
+
+   These tests fail if the embed silently disappears, if the Short id or the
+   embed URL is wrong, or if the 9:16 frame rule is broken. The clip is 9:16
+   and must NOT be dropped into .phone (0.46 aspect), which would letterbox
+   it into a strip.
+
+   ⚠️ The Short id is a literal in this suite on purpose: if the video moves,
+   the test fails and says so, rather than the page quietly embedding nothing.
+   ========================================== */
+const SHORT_ID = 'xzU5OX2Zc14';
+
+test.describe('GainCut product video', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(PAGE);
+  });
+
+  test('the YouTube Short is embedded in an iframe, not a local <video>', async ({ page }) => {
+    // the iframe is the "save space" part: the 1.97 MB native <video> must be
+    // gone from the page, or the change bought nothing.
+    await expect(page.locator('.video-frame video')).toHaveCount(0);
+    const iframe = page.locator('.video-frame iframe');
+    await expect(iframe).toHaveCount(1);
+    await expect(iframe).toHaveAttribute('src',
+      `https://www.youtube-nocookie.com/embed/${SHORT_ID}`);
+    await expect(iframe).toHaveAttribute('loading', 'lazy');
+    await expect(iframe).toHaveAttribute('title', /GainCut/);
+  });
+
+  test('the embed is click-to-play — no autoplay parameter', async ({ page }) => {
+    // the clip is narrated; an autoplaying embed would look broken and would
+    // also burn a view on a page nobody meant to watch
+    const src = await page.locator('.video-frame iframe').getAttribute('src');
+    expect(src, 'autoplay=1 would start the narrated clip by itself')
+      .not.toContain('autoplay');
+    // the allow attribute must NOT carry autoplay either
+    const allow = await page.locator('.video-frame iframe').getAttribute('allow');
+    expect(allow ?? '').not.toContain('autoplay');
+  });
+
+  test('the embed URL is reachable (the Short id is real)', async ({ page }) => {
+    // a wrong id gives a working iframe with a "video unavailable" card —
+    // the page looks fine and the video is gone. Request the embed URL.
+    const url = `https://www.youtube-nocookie.com/embed/${SHORT_ID}`;
+    const r = await page.request.get(url);
+    expect(r.status(), `${url} did not return 200`).toBe(200);
+    const body = (await r.text()).toLowerCase();
+    expect(body, 'the embed page reports the video is unavailable')
+      .not.toContain('video unavailable');
+  });
+
+  test('a no-JS fallback link exists and points at the Short', async ({ page }) => {
+    // ⚠️ With JS enabled the browser does not PARSE <noscript> children into
+    // the DOM at all — a locator for it resolves to 0 elements (measured).
+    // So the check must read the raw HTML, which is what a no-JS browser gets.
+    const html = await page.request.get(PAGE);
+    const body = await html.text();
+    expect(body, 'no <noscript> fallback around the embed')
+      .toContain('<noscript>');
+    expect(body, 'the fallback does not link to the Short')
+      .toContain(`https://www.youtube.com/shorts/${SHORT_ID}`);
+  });
+
+  test('the frame is 9:16 and is NOT inside the .phone frame', async ({ page }) => {
+    // 9:16 = 0.5625. .phone is 0.46 — putting this clip there letterboxes it.
+    const r = await page.evaluate(() => {
+      const frame = document.querySelector('.video-frame') as HTMLElement;
+      const box = frame.getBoundingClientRect();
+      return {
+        ratio: box.width / box.height,
+        insidePhone: frame.closest('.phone') !== null,
+      };
+    });
+    expect(r.ratio).toBeCloseTo(9 / 16, 2);
+    expect(r.insidePhone, 'video was placed inside a .phone frame').toBe(false);
+  });
+});
